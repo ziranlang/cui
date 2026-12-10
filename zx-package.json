@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "name": "ziran/cui",
+  "description": "CUI widgets hosted by the Ziran window and input lifecycle.",
+  "entries": {
+    "cui": {
+      "source": "cui.ts",
+      "kind": "library"
+    }
+  },
+  "hosts": {
+    "native": "native.json",
+    "include": [
+      "surface.h",
+      "cui",
+      "upstream/include/cui",
+      "upstream/src/cui_bidi.h",
+      "upstream/src/cui_bidi_data.h",
+      "upstream/src/cui_emoji_data.h",
+      "upstream/src/cui_internal.h",
+      "upstream/src/cui_joining.h",
+      "upstream/src/cui_shape.h",
+      "upstream/third_party/stb_image.h",
+      "upstream/third_party/stb_image_write.h",
+      "upstream/third_party/stb_rect_pack.h",
+      "upstream/third_party/stb_truetype.h"
+    ]
+  },
+  "assets": [
+    "upstream/LICENSE",
+    "upstream/assets/fonts/LICENSE-*.txt",
+    "upstream/third_party/LICENSE-Unicode.txt",
+    "UPSTREAM.md"
+  ]
+}

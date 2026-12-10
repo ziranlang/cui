@@ -1,0 +1,9 @@
+# CUI source
+
+[yappologistic/CUI](https://github.com/yappologistic/CUI) is distributed under
+its MIT license. The `upstream/` files are unmodified from commit
+[`5f1f2f0439cbe31f2b42175553859ded51610ac4`](https://github.com/yappologistic/CUI/tree/5f1f2f0439cbe31f2b42175553859ded51610ac4).
+They were extracted from the [commit archive](https://codeload.github.com/yappologistic/CUI/tar.gz/5f1f2f0439cbe31f2b42175553859ded51610ac4),
+SHA-256 `0a739745591795e17a73846adfcfb1a8888405c99dd838dfdafb387119cd2c48`.
+`native.json` identifies the compiled CUI core files and software renderer.
+Upstream font and Unicode licenses accompany their source assets.

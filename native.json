@@ -1,0 +1,27 @@
+{
+  "register": "zx_cui_register",
+  "sources": [
+    "surface.c",
+    "widgets.c",
+    "upstream/src/cui_core.c",
+    "upstream/src/cui_theme.c",
+    "upstream/src/cui_draw.c",
+    "upstream/src/cui_text.c",
+    "upstream/src/cui_layout.c",
+    "upstream/src/cui_widgets.c",
+    "upstream/src/cui_controls.c",
+    "upstream/src/cui_textedit.c",
+    "upstream/src/cui_overlay.c",
+    "upstream/src/cui_charts.c",
+    "upstream/src/cui_extras.c",
+    "upstream/src/cui_motion.c",
+    "upstream/src/cui_image.c",
+    "upstream/src/cui_strings.c",
+    "upstream/src/cui_emoji.c",
+    "upstream/src/cui_bidi.c",
+    "upstream/src/cui_font_data.c",
+    "upstream/src/cui_inflate.c",
+    "upstream/src/cui_instrument.c",
+    "upstream/src/render/cui_render_sw.c"
+  ]
+}
