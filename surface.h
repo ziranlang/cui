@@ -1,7 +1,7 @@
 #ifndef ZIRAN_CUI_SURFACE_H
 #define ZIRAN_CUI_SURFACE_H
 
-#include "cui/cui_render.h"
+#include "engine.h"
 #include "zx/heap.h"
 
 extern const char zx_cui_rgba[];
@@ -12,12 +12,11 @@ typedef struct CuiSurface CuiSurface;
 struct CuiSurface {
   CuiImages *images;
   CuiSurface *next;
-  cui_ctx *ui;
-  cui_sw_renderer *renderer;
+  CuiEngine engine;
   unsigned char *pixels;
   char *id, *editor;
   int image, width, height;
-  bool building, pointer_down, pointer_pressed, release_pending, focus_editor;
+  bool building, focus_editor;
   double last_frame;
 };
 

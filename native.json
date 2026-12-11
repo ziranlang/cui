@@ -1,6 +1,7 @@
 {
   "register": "zx_cui_register",
   "sources": [
+    "engine.c",
     "surface.c",
     "widgets.c",
     "upstream/src/cui_core.c",

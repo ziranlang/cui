@@ -44,10 +44,7 @@ static void dispose(void *data) {
       free(images);
     }
   }
-  if (s->ui) {
-    cui_destroy(s->ui);
-  }
-  cui_sw_destroy(s->renderer);
+  zx_cui_engine_close(&s->engine);
   free(s->pixels);
   free(s->id);
   free(s);
@@ -64,7 +61,7 @@ cui_ctx *zx_cui_frame(const ZxValue *args, size_t count) {
   if (!s->building) {
     zx_error("CUI widgets must be submitted during the surface draw callback");
   }
-  return s->ui;
+  return s->engine.ui;
 }
 
 ZxValue zx_cui_property(ZxRuntime *r, ZxValue object, const char *name) {
@@ -121,15 +118,8 @@ ZxValue zx_cui_create(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t co
   memcpy(s->editor, id, length);
   memcpy(s->editor + length, suffix, sizeof suffix);
   ZxValue value = zx_userdata(r, &surface_class, s, zx_void());
-  s->renderer = cui_sw_create();
-  if (!s->renderer) {
-    zx_error("cannot initialize CUI renderer");
-  }
-  cui_sw_set_threads(s->renderer, 1);
-  cui_sw_set_incremental(s->renderer, true);
-  s->ui = cui_create(&(cui_ctx_desc){.renderer = cui_sw_iface(s->renderer)});
-  if (!s->ui) {
-    zx_error("cannot initialize CUI context");
+  if (!zx_cui_engine_init(&s->engine)) {
+    zx_error("cannot initialize CUI engine");
   }
   s->images = register_surface(r, s);
   return value;
@@ -150,7 +140,6 @@ static void size_surface(CuiSurface *s, int width, int height) {
     pixels[i] = (unsigned char)(width >> (i * 8));
     pixels[4 + i] = (unsigned char)(height >> (i * 8));
   }
-  cui_set_viewport(s->ui, width, height, 1);
 }
 
 static ZxValue frame(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t count) {
@@ -171,34 +160,24 @@ static ZxValue frame(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t cou
   size_surface(s, (int)width, (int)height);
   ZxValue theme = self.heap->items[2];
   bool dark = theme.type == ZX_FUNCTION && zx_truth(zx_call(r, theme, NULL, 0));
-  cui_set_theme(s->ui, dark ? CUI_THEME_DARK : CUI_THEME_LIGHT);
   double seconds = s->last_frame > 0 ? (time - s->last_frame) / 1000 : 0;
   s->last_frame = time;
-  cui_begin_frame(s->ui, (float)fmax(0, seconds));
+  zx_cui_engine_begin(&s->engine, s->width, s->height, (float)fmax(0, seconds), dark);
   s->building = true;
   ZxValue result;
   int ok = zx_protected_call(r, self.heap->items[1], NULL, 0, &result);
   s->building = false;
-  cui_end_frame(s->ui);
-  s->pointer_pressed = false;
-  /* A tap can arrive between frames. Give controls which respond to a held
-     pointer one draw pass before sending its release. */
-  if (s->release_pending) {
-    s->release_pending = false;
-    cui_input_mouse_button(s->ui, CUI_MOUSE_LEFT, false);
-  }
+  zx_cui_engine_end(&s->engine);
   if (!ok) {
     zx_throw(r, result);
   }
-  bool keyboard = cui_wants_keyboard(s->ui);
+  bool keyboard = cui_wants_keyboard(s->engine.ui);
   if (r->focus && (keyboard || s->focus_editor) && keyboard != s->focus_editor) {
     r->focus(r, keyboard ? s->editor : s->id, 0, 0);
   }
   s->focus_editor = keyboard;
-  cui_sw_render(s->renderer, cui_get_draw_data(s->ui), s->pixels + IMAGE_HEADER,
-                s->width, s->height, s->width * 4, CUI_SW_RGBA);
-  int x, y, w, h;
-  if (!cui_sw_last_damage(s->renderer, &x, &y, &w, &h)) {
+  if (!zx_cui_engine_render(&s->engine, s->pixels + IMAGE_HEADER, s->width, s->height,
+                            s->width * 4)) {
     return zx_boolean(0);
   }
   if (s->images->serial >= ZX_IMAGE_SPAN - 1) {
@@ -226,47 +205,27 @@ static ZxValue picture(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t c
   return zx_ui_element(r, "img", props, 3, NULL, 0);
 }
 
-enum PointerAction { DOWN, MOVE, UP, CANCEL, LEAVE, WHEEL };
-
 static ZxValue pointer(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t count) {
   CuiSurface *s = zx_cui_surface(self.heap->items[0]);
-  enum PointerAction action = (enum PointerAction)self.heap->items[1].number;
-  if (action == LEAVE || action == CANCEL) {
-    cui_input_mouse_leave(s->ui);
-  } else if (count) {
+  CuiPointerAction action = (CuiPointerAction)self.heap->items[1].number;
+  CuiPointerEvent event = {.action = action};
+  if (count && action != CUI_POINTER_LEAVE && action != CUI_POINTER_CANCEL) {
     ZxValue bounds = r->bounds ? r->bounds(r, s->id) : zx_void();
-    double x = property_number(r, args[0], "clientX") - property_number(r, bounds, "x");
-    double y = property_number(r, args[0], "clientY") - property_number(r, bounds, "y");
-    cui_input_mouse_move(s->ui, (float)x, (float)y);
+    event.has_position = true;
+    event.x = property_number(r, args[0], "clientX") - property_number(r, bounds, "x");
+    event.y = property_number(r, args[0], "clientY") - property_number(r, bounds, "y");
   }
-  if (action == DOWN) {
-    if (s->release_pending) {
-      s->release_pending = false;
-      cui_input_mouse_button(s->ui, CUI_MOUSE_LEFT, false);
-    }
-    s->pointer_down = true;
-    s->pointer_pressed = true;
-    if (s->focus_editor && r->focus) {
-      r->focus(r, s->editor, 0, 0);
-    }
-    cui_input_mouse_button(s->ui, CUI_MOUSE_LEFT, true);
-  } else if (action == UP && s->pointer_down) {
-    s->pointer_down = false;
-    if (s->pointer_pressed) {
-      s->release_pending = true;
-    } else {
-      cui_input_mouse_button(s->ui, CUI_MOUSE_LEFT, false);
-    }
-  } else if (action == CANCEL) {
-    s->pointer_down = s->pointer_pressed = s->release_pending = false;
-    cui_input_mouse_button(s->ui, CUI_MOUSE_LEFT, false);
-  } else if (action == WHEEL && count) {
+  if (action == CUI_POINTER_DOWN && s->focus_editor && r->focus) {
+    r->focus(r, s->editor, 0, 0);
+  }
+  if (action == CUI_POINTER_WHEEL && count) {
     double mode = property_number(r, args[0], "deltaMode");
     double scale = mode == 1 ? 1 : mode == 2 ? s->height / 44.0 : 1.0 / 44;
-    cui_input_scroll(s->ui, (float)(-property_number(r, args[0], "deltaX") * scale),
-                     (float)(-property_number(r, args[0], "deltaY") * scale));
+    event.scroll_x = -property_number(r, args[0], "deltaX") * scale;
+    event.scroll_y = -property_number(r, args[0], "deltaY") * scale;
   }
-  return zx_boolean(action != MOVE && action != LEAVE);
+  zx_cui_engine_pointer(&s->engine, &event);
+  return zx_boolean(action != CUI_POINTER_MOVE && action != CUI_POINTER_LEAVE);
 }
 
 static cui_key key_for(const char *name) {
@@ -303,8 +262,8 @@ static ZxValue keydown(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t c
     return zx_boolean(0);
   }
   int mods = (ctrl ? CUI_MOD_CTRL : 0) | (shift ? CUI_MOD_SHIFT : 0);
-  cui_input_key(s->ui, key, true, mods);
-  cui_input_key(s->ui, key, false, mods);
+  cui_input_key(s->engine.ui, key, true, mods);
+  cui_input_key(s->engine.ui, key, false, mods);
   return zx_boolean(1);
 }
 
@@ -312,7 +271,7 @@ static ZxValue editor_input(ZxRuntime *r, ZxValue self, const ZxValue *args,
                             size_t count) {
   CuiSurface *s = zx_cui_surface(self.heap->items[0]);
   char *text = zx_check_string(r, args, count, 0, NULL, "CUI text input");
-  cui_input_text(s->ui, text);
+  cui_input_text(s->engine.ui, text);
   free(text);
   return zx_void();
 }
@@ -349,7 +308,7 @@ ZxValue zx_cui_view(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t coun
       {"onPointerCancel", zx_void()},
       {"onPointerLeave", zx_void()},
       {"onWheel", zx_void()}};
-  for (int i = 0; i <= WHEEL; i++) {
+  for (int i = 0; i <= CUI_POINTER_WHEEL; i++) {
     ZxValue capture[] = {args[0], zx_number(i)};
     props[5 + i].value = zx_native_closure(r, pointer, capture, 2);
   }

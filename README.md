@@ -19,3 +19,8 @@ accessibility nodes. Text entry is single line and the upstream field supports
 up to 4095 UTF-8 bytes through this interface.
 
 Upstream source, font licenses and attribution are listed in [UPSTREAM.md](UPSTREAM.md).
+
+The current `.zx` entry contains the typed bindings. The target build compiles
+the CUI engine, widgets and rasterizer listed in `native.json`. `engine.c`
+accepts viewport dimensions, elapsed time and pointer input and renders RGBA.
+`surface.c` adapts the Ziran scene, focus, and image provider to that interface.

@@ -11,6 +11,7 @@
   "hosts": {
     "native": "native.json",
     "include": [
+      "engine.h",
       "surface.h",
       "cui",
       "upstream/include/cui",
