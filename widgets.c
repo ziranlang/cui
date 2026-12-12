@@ -57,6 +57,7 @@ NATIVE(heading) {
   cui_ctx *ui = zx_cui_frame(args, count);
   char *text = zx_check_string(r, args, count, 1, NULL, "cui.heading");
   cui_heading(ui, text, 1);
+  zx_cui_describe(zx_cui_surface(args[0]), CUI_TITLE, text);
   free(text);
   return zx_void();
 }
@@ -66,6 +67,7 @@ NATIVE(text) {
   cui_ctx *ui = zx_cui_frame(args, count);
   char *label = zx_check_string(r, args, count, 1, NULL, "cui.text");
   cui_label(ui, label);
+  zx_cui_describe(zx_cui_surface(args[0]), CUI_LABEL, label);
   free(label);
   return zx_void();
 }
@@ -78,6 +80,9 @@ NATIVE(button) {
   cui_push_id(ui, id);
   bool clicked =
       cui_button_ex(ui, label, &(cui_button_opts){.variant = CUI_BUTTON_PRIMARY});
+  CuiSurface *s = zx_cui_surface(args[0]);
+  zx_cui_describe(s, CUI_ACTION, label);
+  clicked |= zx_cui_activated(s);
   cui_pop_id(ui);
   free(label);
   free(id);
@@ -98,32 +103,41 @@ NATIVE(slider) {
   value = fminf(max, fmaxf(min, value));
   cui_push_id(ui, id);
   cui_slider_ex(ui, label, &value, min, max, &(cui_slider_opts){.width = CUI_FILL});
+  value = zx_cui_range(zx_cui_surface(args[0]), label, min, max, value);
   cui_pop_id(ui);
   free(label);
   free(id);
   return zx_number(value);
 }
 
-NATIVE(input) {
-  (void)self;
-  cui_ctx *ui = zx_cui_frame(args, count);
-  char *value = zx_check_string(r, args, count, 3, NULL, "cui.input value");
-  char buffer[4096];
-  size_t bytes = strlen(value) + 1;
-  if (bytes > sizeof buffer) {
-    free(value);
-    zx_error("cui.input supports up to 4095 UTF-8 bytes");
+static ZxValue field(ZxRuntime *r, const ZxValue *args, size_t count, bool multiline) {
+  zx_cui_frame(args, count);
+  float height = 0;
+  if (multiline && count > 4 && args[4].type != ZX_VOID) {
+    height = number(args, count, 4, "cui.textarea height");
+    if (height <= 0) {
+      zx_error("cui.textarea requires a positive height");
+    }
   }
-  memcpy(buffer, value, bytes);
+  char *id = zx_check_string(r, args, count, 1, NULL, "CUI field ID");
+  char *placeholder = zx_check_string(r, args, count, 2, NULL, "CUI placeholder");
+  char *value = zx_check_string(r, args, count, 3, NULL, "CUI field value");
+  char *buffer =
+      zx_cui_edit(zx_cui_surface(args[0]), id, value, multiline, placeholder, height);
   free(value);
-  char *id = zx_check_string(r, args, count, 1, NULL, "cui.input ID");
-  char *placeholder = zx_check_string(r, args, count, 2, NULL, "cui.input placeholder");
-  cui_input_ex(ui, id, buffer, sizeof buffer,
-               &(cui_input_opts){.placeholder = cui_frame_strdup(ui, placeholder),
-                                 .width = CUI_FILL});
   free(placeholder);
   free(id);
   return zx_utf8(r, buffer);
+}
+
+NATIVE(input) {
+  (void)self;
+  return field(r, args, count, false);
+}
+
+NATIVE(textarea) {
+  (void)self;
+  return field(r, args, count, true);
 }
 
 NATIVE(dialog) {
@@ -135,6 +149,13 @@ NATIVE(dialog) {
   char *title = zx_check_string(r, args, count, 1, NULL, "cui.dialog title");
   bool visible = cui_dialog_begin(
       ui, title, &open, &(cui_dialog_opts){.width = fminf(440, s->width - 24)});
+  if (visible && open) {
+    zx_cui_describe(s, CUI_MODAL, title);
+    zx_cui_describe(s, CUI_ACTION, "Close");
+    if (zx_cui_activated(s)) {
+      open = false;
+    }
+  }
   free(title);
   if (visible) {
     ZxValue result;
@@ -178,6 +199,7 @@ NATIVE(line_chart) {
   cui_series series = {.name = name, .values = values, .count = (int)length};
   cui_line_chart_ex(ui, id, &series, 1,
                     &(cui_chart_opts){.area = true, .height = height});
+  zx_cui_describe(zx_cui_surface(args[0]), CUI_PLOT, *name ? name : id);
   free(name);
   free(id);
   return zx_void();
@@ -194,8 +216,8 @@ void zx_cui_register(ZxRuntime *r, void *platform) {
       {"cui.column", column},        {"cui.row", row},
       {"cui.heading", heading},      {"cui.text", text},
       {"cui.button", button},        {"cui.slider", slider},
-      {"cui.input", input},          {"cui.dialog", dialog},
-      {"cui.lineChart", line_chart},
+      {"cui.input", input},          {"cui.textarea", textarea},
+      {"cui.dialog", dialog},        {"cui.lineChart", line_chart},
   };
 
   for (size_t i = 0; i < sizeof bindings / sizeof *bindings; i++) {

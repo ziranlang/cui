@@ -33,6 +33,13 @@ export const input: (
   placeholder: string,
   value: string
 ) => string = native("cui.input");
+export const textarea: (
+  surface: Surface,
+  id: string,
+  placeholder: string,
+  value: string,
+  height?: number
+) => string = native("cui.textarea");
 export const slider: (
   surface: Surface,
   id: string,

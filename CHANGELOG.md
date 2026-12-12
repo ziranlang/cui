@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Expose individual CUI controls to assistive technology, including modal
+  focus, range values and actions. Add `textarea` for multiline editing and
+  remove the binding's fixed 4095-byte field buffer.
 - Add a CUI surface with layout, text, buttons, text entry, sliders, dialogs
   and line charts to the Ziran UI lifecycle.
 - Move frame, pointer, and raster state into a C engine shared by the hosts.

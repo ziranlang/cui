@@ -3,6 +3,7 @@
   "sources": [
     "engine.c",
     "surface.c",
+    "semantics.c",
     "widgets.c",
     "upstream/src/cui_core.c",
     "upstream/src/cui_theme.c",

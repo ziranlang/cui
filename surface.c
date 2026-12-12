@@ -44,6 +44,7 @@ static void dispose(void *data) {
       free(images);
     }
   }
+  zx_cui_clear_changes(s);
   zx_cui_engine_close(&s->engine);
   free(s->pixels);
   free(s->id);
@@ -107,16 +108,12 @@ ZxValue zx_cui_create(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t co
     free(id);
     zx_error("cui.create requires a nonempty element ID of at most 240 bytes");
   }
-  const char suffix[] = "-cui-editor";
-  CuiSurface *s = calloc(1, sizeof *s + length + sizeof suffix);
+  CuiSurface *s = calloc(1, sizeof *s);
   if (!s) {
     free(id);
     zx_error("cannot allocate CUI surface");
   }
   s->id = id;
-  s->editor = (char *)(s + 1);
-  memcpy(s->editor, id, length);
-  memcpy(s->editor + length, suffix, sizeof suffix);
   ZxValue value = zx_userdata(r, &surface_class, s, zx_void());
   if (!zx_cui_engine_init(&s->engine)) {
     zx_error("cannot initialize CUI engine");
@@ -163,22 +160,20 @@ static ZxValue frame(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t cou
   double seconds = s->last_frame > 0 ? (time - s->last_frame) / 1000 : 0;
   s->last_frame = time;
   zx_cui_engine_begin(&s->engine, s->width, s->height, (float)fmax(0, seconds), dark);
+  s->first = s->last = NULL;
   s->building = true;
   ZxValue result;
   int ok = zx_protected_call(r, self.heap->items[1], NULL, 0, &result);
   s->building = false;
   zx_cui_engine_end(&s->engine);
+  zx_cui_clear_changes(s);
   if (!ok) {
     zx_throw(r, result);
   }
-  bool keyboard = cui_wants_keyboard(s->engine.ui);
-  if (r->focus && (keyboard || s->focus_editor) && keyboard != s->focus_editor) {
-    r->focus(r, keyboard ? s->editor : s->id, 0, 0);
-  }
-  s->focus_editor = keyboard;
+  bool changed = zx_cui_sync(r, s);
   if (!zx_cui_engine_render(&s->engine, s->pixels + IMAGE_HEADER, s->width, s->height,
                             s->width * 4)) {
-    return zx_boolean(0);
+    return zx_boolean(changed);
   }
   if (s->images->serial >= ZX_IMAGE_SPAN - 1) {
     zx_error("CUI image version limit reached");
@@ -199,10 +194,11 @@ static ZxValue picture(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t c
   ZxUiProperty props[] = {
       {"src", zx_object(r, keys, values, 2)},
       {"alt", zx_utf8(r, "")},
+      {"aria-hidden", zx_boolean(1)},
       {"style",
        zx_utf8(
            r, "position:absolute;inset:0;width:100%;height:100%;pointer-events:none")}};
-  return zx_ui_element(r, "img", props, 3, NULL, 0);
+  return zx_ui_element(r, "img", props, 4, NULL, 0);
 }
 
 static ZxValue pointer(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t count) {
@@ -215,8 +211,8 @@ static ZxValue pointer(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t c
     event.x = property_number(r, args[0], "clientX") - property_number(r, bounds, "x");
     event.y = property_number(r, args[0], "clientY") - property_number(r, bounds, "y");
   }
-  if (action == CUI_POINTER_DOWN && s->focus_editor && r->focus) {
-    r->focus(r, s->editor, 0, 0);
+  if (action == CUI_POINTER_DOWN || action == CUI_POINTER_UP) {
+    s->pointer_focus = true;
   }
   if (action == CUI_POINTER_WHEEL && count) {
     double mode = property_number(r, args[0], "deltaMode");
@@ -257,23 +253,19 @@ static ZxValue keydown(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t c
   free(name);
   bool ctrl = zx_truth(zx_cui_property(r, args[0], "ctrlKey"));
   bool shift = zx_truth(zx_cui_property(r, args[0], "shiftKey"));
+  // Leave an ordinary surface at either end of its tab order.
+  if (key == CUI_KEY_TAB && !s->modal &&
+      s->focused == (shift ? s->first_control : s->last_control)) {
+    return zx_boolean(0);
+  }
   if (key == CUI_KEY_NONE || (key >= CUI_KEY_A && (!ctrl || key != CUI_KEY_A)) ||
-      (key == CUI_KEY_SPACE && s->focus_editor)) {
+      (s->focus_editor && key != CUI_KEY_ESCAPE && key != CUI_KEY_TAB)) {
     return zx_boolean(0);
   }
   int mods = (ctrl ? CUI_MOD_CTRL : 0) | (shift ? CUI_MOD_SHIFT : 0);
   cui_input_key(s->engine.ui, key, true, mods);
   cui_input_key(s->engine.ui, key, false, mods);
   return zx_boolean(1);
-}
-
-static ZxValue editor_input(ZxRuntime *r, ZxValue self, const ZxValue *args,
-                            size_t count) {
-  CuiSurface *s = zx_cui_surface(self.heap->items[0]);
-  char *text = zx_check_string(r, args, count, 0, NULL, "CUI text input");
-  cui_input_text(s->engine.ui, text);
-  free(text);
-  return zx_void();
 }
 
 ZxValue zx_cui_view(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t count) {
@@ -284,20 +276,11 @@ ZxValue zx_cui_view(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t coun
   CuiSurface *s = zx_cui_surface(args[0]);
   ZxValue captures[] = {args[0], args[1], count > 2 ? args[2] : zx_void()};
   ZxValue key = zx_native_closure(r, keydown, captures, 1);
-  ZxUiProperty editor[] = {
-      {"id", zx_utf8(r, s->editor)},
-      {"value", zx_utf8(r, "")},
-      {"tabIndex", zx_number(-1)},
-      {"aria-label", zx_utf8(r, "CUI text entry")},
-      {"style",
-       zx_utf8(r,
-               "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none")},
-      {"onInput", zx_native_closure(r, editor_input, captures, 1)}};
   ZxValue children[] = {zx_native_closure(r, picture, captures, 1),
-                        zx_ui_element(r, "input", editor, 6, NULL, 0)};
+                        zx_native_closure(r, zx_cui_controls, captures, 1)};
   ZxUiProperty props[] = {
       {"id", zx_utf8(r, s->id)},
-      {"tabIndex", zx_number(0)},
+      {"tabIndex", zx_number(-1)},
       {"style", zx_utf8(r, "position:relative;width:100%;height:100%;overflow:hidden;"
                            "touch-action:none")},
       {"onKeyDown", key},
