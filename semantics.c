@@ -217,7 +217,9 @@ static ZxValue event(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t cou
       change(s, id, true)->activated = true;
     }
   } else if (kind == BLUR) {
-    if (id == cui_focused_id(ui) && !s->pointer_focus) {
+    /* Removing the opener blurs it before CUI applies the dialog's queued
+       focus on the next frame. Clearing focus here would cancel that request. */
+    if (id == cui_focused_id(ui) && !s->pointer_focus && !ui->focus_next_request) {
       cui_focus_id(ui, 0);
     }
   } else if (kind == INPUT && count) {

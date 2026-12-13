@@ -2,7 +2,8 @@
 
 Declare `ziran/cui` in the app's `ziran.toml`, run `ziran update`, and import
 `ziran/cui/cui` from TypeScript or `require("ziran.cui.cui")` from Lua.
-See [the sampling console](https://git.waozi.xyz/ziran/ziran/src/branch/master/tests/coverage/cui/console.tsx).
+Try the [live CUI examples](https://ziran-lang.org/cui) or see
+[the sampling console](https://git.waozi.xyz/ziran/ziran/src/branch/master/tests/coverage/cui/console.tsx).
 
 Create one surface for each mounted view, with a unique element ID. Claim
 an explicitly sized parent in the Ziran layout, then pass a draw callback to

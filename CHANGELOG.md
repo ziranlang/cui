@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Keep keyboard focus inside dialogs opened with a pointer so Escape works
+  immediately.
+
 - Expose individual CUI controls to assistive technology, including modal
   focus, range values and actions. Add `textarea` for multiline editing and
   remove the binding's fixed 4095-byte field buffer.
