@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Declare BSD-3-Clause in the package manifest and include the license in the package.
+
 - Keep keyboard focus inside dialogs opened with a pointer so Escape works
   immediately.
 

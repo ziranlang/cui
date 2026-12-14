@@ -1,6 +1,7 @@
 {
   "format": 1,
   "name": "ziran/cui",
+  "license": "BSD-3-Clause",
   "description": "CUI widgets hosted by the Ziran window and input lifecycle.",
   "entries": {
     "cui": {
@@ -28,6 +29,7 @@
     ]
   },
   "assets": [
+    "LICENSE",
     "upstream/LICENSE",
     "upstream/assets/fonts/LICENSE-*.txt",
     "upstream/third_party/LICENSE-Unicode.txt",
