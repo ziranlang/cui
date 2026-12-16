@@ -5,7 +5,7 @@
   "description": "CUI widgets hosted by the Ziran window and input lifecycle.",
   "entries": {
     "cui": {
-      "source": "cui.ts",
+      "source": "cui.c",
       "kind": "library"
     }
   },

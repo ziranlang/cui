@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Export the shared native CUI operations from a portable C99 package entry.
+
 - Declare BSD-3-Clause in the package manifest and include the license in the package.
 
 - Keep keyboard focus inside dialogs opened with a pointer so Escape works
