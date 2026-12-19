@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the types of all 12 public CUI calls in ZX01 descriptors and generated bindings.
+
 - Export the shared native CUI operations from a portable C99 package entry.
 
 - Declare BSD-3-Clause in the package manifest and include the license in the package.
