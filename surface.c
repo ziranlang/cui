@@ -253,6 +253,11 @@ static ZxValue keydown(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t c
   free(name);
   bool ctrl = zx_truth(zx_cui_property(r, args[0], "ctrlKey"));
   bool shift = zx_truth(zx_cui_property(r, args[0], "shiftKey"));
+  /* Semantic buttons own activation through onClick on every host. Let
+     Enter/Space reach that path, including focus set outside CUI's engine. */
+  if (key == CUI_KEY_ENTER || key == CUI_KEY_SPACE) {
+    return zx_boolean(0);
+  }
   // Leave an ordinary surface at either end of its tab order.
   if (key == CUI_KEY_TAB && !s->modal &&
       s->focused == (shift ? s->first_control : s->last_control)) {

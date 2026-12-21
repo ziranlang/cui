@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Route Enter and Space through semantic button activation on native and web
+  hosts, including buttons focused outside the CUI engine.
+
 - Read line-chart series from the public array contract without runtime Lua
   table helpers; language modules adapt their containers before the call.
 - Restore the types of all 12 public CUI calls in ZX01 descriptors and generated bindings.
