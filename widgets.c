@@ -176,22 +176,16 @@ NATIVE(line_chart) {
   cui_ctx *ui = zx_cui_frame(args, count);
   float height = number(args, count, 4, "cui.lineChart height");
   ZxValue series_data = args[3];
-  size_t length;
-  if (series_data.type == ZX_ARRAY) {
-    length = series_data.heap->length;
-  } else if (series_data.type == ZX_TABLE) {
-    length = zx_table_length(series_data);
-  } else {
+  if (series_data.type != ZX_ARRAY) {
     zx_error("cui.lineChart requires a series of numbers");
   }
+  size_t length = series_data.heap->length;
   if (length > 1024 || height <= 0) {
     zx_error("cui.lineChart requires up to 1024 values and a positive height");
   }
   float values[1024];
   for (size_t i = 0; i < length; i++) {
-    ZxValue item = series_data.type == ZX_ARRAY
-                       ? series_data.heap->items[i]
-                       : zx_table_get(series_data, zx_number((double)i + 1));
+    ZxValue item = series_data.heap->items[i];
     values[i] = number(&item, 1, 0, "cui.lineChart value");
   }
   char *id = zx_check_string(r, args, count, 1, NULL, "cui.lineChart ID");

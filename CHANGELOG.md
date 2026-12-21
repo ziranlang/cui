@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Read line-chart series from the public array contract without runtime Lua
+  table helpers; language modules adapt their containers before the call.
 - Restore the types of all 12 public CUI calls in ZX01 descriptors and generated bindings.
 
 - Export the shared native CUI operations from a portable C99 package entry.
