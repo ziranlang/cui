@@ -3,8 +3,6 @@ export interface Surface {
   readonly cuiSurface: "CuiSurface";
 }
 
-export type Element = unknown;
-
 export declare function lineChart(
   arg0: Surface,
   arg1: string,
@@ -68,6 +66,6 @@ export declare function view(
   arg0: Surface,
   arg1: () => void,
   arg2?: () => boolean
-): unknown;
+): import("ziran").Element;
 
 export declare function create(arg0: string): Surface;
