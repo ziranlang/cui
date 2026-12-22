@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Place accessible controls correctly on systems with a decimal comma.
+
 - Route Enter and Space through semantic button activation on native and web
   hosts, including buttons focused outside the CUI engine.
 

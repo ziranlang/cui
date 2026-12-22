@@ -1,6 +1,7 @@
 #include "surface.h"
 #include "upstream/src/cui_internal.h"
 #include "zx/ui/builder.h"
+#include "numeric_text.h"
 
 /* CUI owns the frame arena. Only stable IDs cross the frame boundary in event
    closures. In particular, labels have no CUI ID, and their node indices are
@@ -243,11 +244,13 @@ static ZxValue handler(ZxRuntime *r, ZxValue surface, cui_id id, Event kind) {
 static ZxValue control(ZxRuntime *r, ZxValue surface, CuiSurface *s, CuiWidget *w) {
   char style[256], id[256];
   cui_rect box = w->rect;
+  NumericLocale locale = numeric_locale_enter();
   snprintf(
       style, sizeof style,
       "position:absolute;left:%.2fpx;top:%.2fpx;width:%.2fpx;height:%.2fpx;"
       "margin:0;box-sizing:border-box;opacity:0;pointer-events:none;overflow:hidden",
       box.x, box.y, box.w, box.h);
+  numeric_locale_leave(locale);
   const char *tag = "span";
   ZxValue label = zx_utf8(r, w->label);
   ZxUiProperty props[14] = {{"style", zx_utf8(r, style)}};
