@@ -41,7 +41,9 @@ required editor and widget dependencies. `controls.c` renames upstream's two
 overlapping definitions so callers retain the tested module controls.
 
 The remaining portable widget units in `native.json` are extracted unchanged
-from that archive. The file browser uses host filesystem calls and is excluded.
+from that archive. The file browser stays out of the portable build. Desktop tests compile
+`cui_files.c` directly, verified against the pinned Git tree (blob
+`12221f009a15050b804999edb9442e118e45890d`).
 `additional_pickers.c` isolates the five overlapping date and time symbols,
 keeping the module's existing calendar arithmetic and keyboard interactions.
 
