@@ -26,3 +26,7 @@ order, including both endpoints. The picker shows two months at 620 points
 or wider and one below that. Hours and minutes stop at their bounds.
 Home and End select the first and last available values. The AM/PM switch
 preserves the displayed hour. A zero or invalid step defaults to one minute.
+
+The OpenGL and Vulkan sources and precompiled Vulkan shader header from the
+same archive are for desktop renderer conformance tests only. They stay out
+of `native.json` so portable applications do not link X11, Wayland, GL or Vulkan.
