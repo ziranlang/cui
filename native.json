@@ -29,6 +29,17 @@
     "upstream/src/cui_instrument.c",
     "upstream/src/cui_voice.c",
     "upstream/src/cui_regex.c",
+    "controls.c",
+    "upstream/src/cui_data.c",
+    "upstream/src/cui_loading.c",
+    "upstream/src/cui_code.c",
+    "upstream/src/cui_editor.c",
+    "upstream/src/cui_terminal.c",
+    "upstream/src/cui_tools.c",
+    "upstream/src/cui_curves.c",
+    "upstream/src/cui_devtools.c",
+    "upstream/src/cui_devpanels.c",
+    "upstream/src/cui_devviews.c",
     "upstream/src/render/cui_render_sw.c"
   ]
 }

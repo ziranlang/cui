@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add native log and terminal buffers, developer panels and curve interpolation.
 - Expose the pinned CUI voice controls and regex search to native callers.
 
 - Select inclusive date ranges and stepped times with the keyboard or pointer.

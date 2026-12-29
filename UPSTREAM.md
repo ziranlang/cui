@@ -9,7 +9,7 @@ SHA-256 `0a739745591795e17a73846adfcfb1a8888405c99dd838dfdafb387119cd2c48`.
 Upstream font and Unicode licenses accompany their source assets.
 
 The pinned header declares `cui_toggle_group_ex` and `cui_confirm_button_ex`
-without definitions in the shipped sources. `actions.c` implements these C99
+with module-specific behavior. `actions.c` implements these C99
 controls with CUI's own button, focus, layout, state and timer APIs. It adds no
 host dependency or changes to the vendored sources.
 
@@ -33,3 +33,9 @@ of `native.json` so portable applications do not link X11, Wayland, GL or Vulkan
 
 `cui_voice.c` and `cui_regex.c` come from the same MIT archive and supply the
 public waveform, voice note, conversation and regex search APIs directly.
+
+The terminal, tools, curves, developer panels and views, editor, code, loading,
+data and actions translation units are unmodified from the same verified MIT
+archive. They supply the console buffers, interpolation, HTTP helpers and
+required editor and widget dependencies. `controls.c` renames upstream's two
+overlapping definitions so callers retain the tested module controls.
