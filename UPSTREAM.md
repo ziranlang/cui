@@ -7,3 +7,8 @@ They were extracted from the [commit archive](https://codeload.github.com/yappol
 SHA-256 `0a739745591795e17a73846adfcfb1a8888405c99dd838dfdafb387119cd2c48`.
 `native.json` identifies the compiled CUI core files and software renderer.
 Upstream font and Unicode licenses accompany their source assets.
+
+The pinned header declares `cui_toggle_group_ex` and `cui_confirm_button_ex`
+without definitions in the shipped sources. `actions.c` implements these C99
+controls with CUI's own button, focus, layout, state and timer APIs. It adds no
+host dependency or changes to the vendored sources.

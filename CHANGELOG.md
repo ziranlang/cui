@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Let adjacent controls receive consecutive clicks without an idle frame between them.
+
+- Support keyboard navigation in native toggle groups and timed two-step confirmation buttons.
+
 - Start dark surfaces without flashing a light background.
 
 - Speed up multilingual text selections and preserve fractional slider edits in decimal-comma locales.

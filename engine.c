@@ -1,4 +1,5 @@
 #include "engine.h"
+#include "upstream/src/cui_internal.h"
 
 bool zx_cui_engine_init(CuiEngine *engine) {
   engine->renderer = cui_sw_create();
@@ -37,6 +38,12 @@ void zx_cui_engine_begin(CuiEngine *engine, int width, int height, float elapsed
 
 void zx_cui_engine_end(CuiEngine *engine) {
   cui_end_frame(engine->ui);
+  /* CUI normally drops capture on an idle frame. The next press may
+     arrive before that frame, after this release was already consumed. */
+  if (!cui_mouse_down(engine->ui, CUI_MOUSE_LEFT)) {
+    engine->ui->active = 0;
+    engine->ui->active_clicked = false;
+  }
   engine->pointer_pressed = false;
   /* A tap can arrive between frames. Give controls which respond to a held
      pointer one draw pass before sending its release. */

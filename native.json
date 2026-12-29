@@ -2,6 +2,7 @@
   "register": "zx_cui_register",
   "sources": [
     "engine.c",
+    "actions.c",
     "surface.c",
     "semantics.c",
     "widgets.c",
