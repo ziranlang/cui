@@ -51,3 +51,6 @@ retain their native hit targets. Unconstrained charts keep their natural size.
 
 `photo.c` initializes an empty selection to the largest centered crop described
 by the public header, then uses the pinned cropper for drawing and editing.
+
+`direction.c` resolves automatic layout direction with the pinned Unicode
+bidirectional classes when the optional text shaping library is disabled.

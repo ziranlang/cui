@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Align automatic-direction text with the first strong character in portable builds.
+
 - Start new crops at the largest centered rectangle for the requested aspect ratio.
 - Honor Gantt and funnel heights and let users scroll through clipped rows.
 - Enable native CUI grids, timelines, profilers, media controls and visualization widgets.

@@ -12,7 +12,7 @@
     "upstream/src/cui_theme.c",
     "upstream/src/cui_draw.c",
     "upstream/src/cui_text.c",
-    "upstream/src/cui_layout.c",
+    "direction.c",
     "upstream/src/cui_widgets.c",
     "upstream/src/cui_controls.c",
     "upstream/src/cui_textedit.c",
