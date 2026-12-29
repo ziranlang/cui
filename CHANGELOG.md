@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Enable native CUI grids, timelines, profilers, media controls and visualization widgets.
 - Add native log and terminal buffers, developer panels and curve interpolation.
 - Expose the pinned CUI voice controls and regex search to native callers.
 

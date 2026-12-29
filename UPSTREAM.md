@@ -39,3 +39,8 @@ data and actions translation units are unmodified from the same verified MIT
 archive. They supply the console buffers, interpolation, HTTP helpers and
 required editor and widget dependencies. `controls.c` renames upstream's two
 overlapping definitions so callers retain the tested module controls.
+
+The remaining portable widget units in `native.json` are extracted unchanged
+from that archive. The file browser uses host filesystem calls and is excluded.
+`additional_pickers.c` isolates the five overlapping date and time symbols,
+keeping the module's existing calendar arithmetic and keyboard interactions.
