@@ -2,7 +2,7 @@
 
 Declare `ziran/cui` in the app's `ziran.toml`, run `ziran update`, and import
 `ziran/cui/cui` from TypeScript or `require("ziran.cui.cui")` from Lua.
-Try the [live CUI examples](https://ziran-lang.org/cui) or see
+Try the [live CUI examples](https://ziran.run/cui) or see
 [the sampling console](https://git.waozi.xyz/ziran/ziran/src/branch/master/tests/coverage/cui/console.tsx).
 
 Create one surface for each mounted view, with a unique element ID. Claim
