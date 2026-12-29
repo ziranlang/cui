@@ -6,7 +6,7 @@
 
 - Convert Gregorian dates to and from days since 1970, including dates before the epoch.
 
-- Process batches of form edits without rescanning every pending field.
+- Include the native form editing headers in the package and speed up batched edits.
 
 - Let adjacent controls receive consecutive clicks without an idle frame between them.
 
