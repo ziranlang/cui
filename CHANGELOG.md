@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Apply assistive slider edits before painting and speed up long text selections.
+
 - Place accessible controls correctly on systems with a decimal comma.
 
 - Route Enter and Space through semantic button activation on native and web

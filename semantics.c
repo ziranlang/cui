@@ -1,4 +1,5 @@
 #include "surface.h"
+#include "selection.h"
 #include "upstream/src/cui_internal.h"
 #include "zx/ui/builder.h"
 #include "numeric_text.h"
@@ -9,7 +10,7 @@
 struct CuiWidget {
   CuiWidget *next;
   CuiRole role;
-  cui_id id, layer;
+  cui_id id, layer, range_id;
   int node;
   const char *label, *text;
   float min, max, value;
@@ -80,32 +81,28 @@ bool zx_cui_activated(CuiSurface *s) {
   return c && c->activated;
 }
 
-static float range_value(CuiWidget *w, CuiChange *c) {
+static float range_value(float value, float min, float max, CuiChange *c) {
   if (!c || !c->text) {
-    return w->value;
+    return value;
   }
-  return fminf(w->max, fmaxf(w->min, strtof(c->text, NULL)));
+  return fminf(max, fmaxf(min, strtof(c->text, NULL)));
 }
 
 float zx_cui_range(CuiSurface *s, const char *label, float min, float max,
                    float value) {
+  cui_ctx *ui = s->engine.ui;
+  /* The focus target is the track. Route host edits by the slider's own
+     scoped ID so they can be applied before the track is laid out. */
+  cui_id id = cui_make_id(ui, label);
+  value = range_value(value, min, max, change(s, id, false));
+  cui_slider_ex(ui, label, &value, min, max, &(cui_slider_opts){.width = CUI_FILL});
   zx_cui_describe(s, CUI_RANGE, label);
   CuiWidget *w = s->last;
+  w->range_id = id;
   w->min = min;
   w->max = max;
   w->value = value;
-  w->value = range_value(w, change(s, w->id, false));
-  return w->value;
-}
-
-/* The host reports UTF-16 selection positions. CUI uses UTF-8 byte offsets. */
-static int byte_offset(const char *text, int units) {
-  int size = (int)strlen(text), pos = 0;
-  while (pos < size && units > 0) {
-    units -= (unsigned char)text[pos] >= 0xf0 ? 2 : 1;
-    pos = cui__utf8_next(text, size, pos);
-  }
-  return pos;
+  return value;
 }
 
 static int caret_position(const char *text, int bytes) {
@@ -126,10 +123,13 @@ char *zx_cui_edit(CuiSurface *s, const char *id, const char *value, bool multili
   CuiChange *c = change(s, key, false);
   const char *content = c && c->text ? c->text : value;
   char *buffer = cui_frame_strdup(ui, content);
+  int size = (int)strlen(buffer);
   if (c) {
     cui_edit_state *edit = cui_state(ui, key, sizeof *edit);
-    edit->cursor = c->caret < 0 ? (int)strlen(buffer) : byte_offset(buffer, c->caret);
-    edit->anchor = c->anchor < 0 ? edit->cursor : byte_offset(buffer, c->anchor);
+    edit->cursor = c->caret < 0 ? size : zx_cui_byte_offset(buffer, size, c->caret);
+    edit->anchor = c->anchor < 0 || c->anchor == c->caret
+                       ? edit->cursor
+                       : zx_cui_byte_offset(buffer, size, c->anchor);
     ui->caret_time = ui->time;
   }
   cui_input_opts opts = {.placeholder = cui_frame_strdup(ui, placeholder),
@@ -137,7 +137,7 @@ char *zx_cui_edit(CuiSurface *s, const char *id, const char *value, bool multili
                          .height = height};
   /* Text, IME commits and clipboard edits arrive as complete host values.
      CUI handles pointer placement, wrapping, scrolling and painting. */
-  size_t capacity = strlen(buffer) + 1;
+  size_t capacity = (size_t)size + 1;
   if (multiline) {
     cui_textarea_ex(ui, id, buffer, capacity, &opts);
   } else {
@@ -272,14 +272,16 @@ static ZxValue control(ZxRuntime *r, ZxValue surface, CuiSurface *s, CuiWidget *
       props[n++] = (ZxUiProperty){"onClick", handler(r, surface, w->id, CLICK)};
     } else {
       tag = w->role == CUI_MULTILINE ? "textarea" : "input";
-      CuiChange *c = change(s, w->id, false);
-      props[n++] = (ZxUiProperty){"onInput", handler(r, surface, w->id, INPUT)};
+      cui_id input_id = w->role == CUI_RANGE ? w->range_id : w->id;
+      CuiChange *c = change(s, input_id, false);
+      props[n++] = (ZxUiProperty){"onInput", handler(r, surface, input_id, INPUT)};
       if (w->role == CUI_RANGE) {
         props[n++] = (ZxUiProperty){"type", zx_utf8(r, "range")};
         props[n++] = (ZxUiProperty){"min", zx_number(w->min)};
         props[n++] = (ZxUiProperty){"max", zx_number(w->max)};
         props[n++] = (ZxUiProperty){"step", zx_utf8(r, "any")};
-        props[n++] = (ZxUiProperty){"value", zx_number(range_value(w, c))};
+        props[n++] = (ZxUiProperty){
+            "value", zx_number(range_value(w->value, w->min, w->max, c))};
       } else {
         props[n++] =
             (ZxUiProperty){"value", zx_utf8(r, c && c->text ? c->text : w->text)};

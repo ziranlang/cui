@@ -102,7 +102,6 @@ NATIVE(slider) {
   char *label = zx_check_string(r, args, count, 2, NULL, "cui.slider label");
   value = fminf(max, fmaxf(min, value));
   cui_push_id(ui, id);
-  cui_slider_ex(ui, label, &value, min, max, &(cui_slider_opts){.width = CUI_FILL});
   value = zx_cui_range(zx_cui_surface(args[0]), label, min, max, value);
   cui_pop_id(ui);
   free(label);
