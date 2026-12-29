@@ -12,3 +12,8 @@ The pinned header declares `cui_toggle_group_ex` and `cui_confirm_button_ex`
 without definitions in the shipped sources. `actions.c` implements these C99
 controls with CUI's own button, focus, layout, state and timer APIs. It adds no
 host dependency or changes to the vendored sources.
+
+`dates.c` supplies the declared `cui_date_to_days` and `cui_date_from_days`
+using the proleptic Gregorian calendar without a time zone. Invalid dates
+including the empty selection map to zero. Valid dates beyond the integer
+day range saturate at the nearest endpoint.
