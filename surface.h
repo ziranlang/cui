@@ -1,6 +1,7 @@
 #ifndef ZIRAN_CUI_SURFACE_H
 #define ZIRAN_CUI_SURFACE_H
 
+#include "changes.h"
 #include "engine.h"
 #include "zx/heap.h"
 
@@ -10,7 +11,6 @@ typedef struct CuiImages CuiImages;
 typedef struct CuiSurface CuiSurface;
 
 typedef struct CuiWidget CuiWidget;
-typedef struct CuiChange CuiChange;
 
 typedef enum {
   CUI_TITLE,
@@ -30,7 +30,7 @@ struct CuiSurface {
   unsigned char *pixels;
   char *id;
   CuiWidget *first, *last;
-  CuiChange *changes;
+  CuiChanges changes;
   cui_id focused, first_control, last_control, modal;
   uint32_t semantics;
   int image, width, height;

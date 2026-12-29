@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Process batches of form edits without rescanning every pending field.
+
 - Let adjacent controls receive consecutive clicks without an idle frame between them.
 
 - Support keyboard navigation in native toggle groups and timed two-step confirmation buttons.

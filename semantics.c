@@ -17,43 +17,16 @@ struct CuiWidget {
   cui_rect rect;
 };
 
-/* Hosts can send several edits between draws, including edits to different
-   fields. Keep the latest complete value and selection for each control. */
-struct CuiChange {
-  CuiChange *next;
-  cui_id id;
-  char *text;
-  int anchor, caret;
-  bool activated;
-};
-
 static CuiChange *change(CuiSurface *s, cui_id id, bool create) {
-  for (CuiChange *c = s->changes; c; c = c->next) {
-    if (c->id == id) {
-      return c;
-    }
-  }
-  if (!create) {
-    return NULL;
-  }
-  CuiChange *c = calloc(1, sizeof *c);
-  if (!c) {
+  CuiChange *c = zx_cui_change(&s->changes, id, create);
+  if (create && !c) {
     zx_error("cannot allocate CUI event");
   }
-  c->id = id;
-  c->anchor = c->caret = -1;
-  c->next = s->changes;
-  s->changes = c;
   return c;
 }
 
 void zx_cui_clear_changes(CuiSurface *s) {
-  while (s->changes) {
-    CuiChange *c = s->changes;
-    s->changes = c->next;
-    free(c->text);
-    free(c);
-  }
+  zx_cui_changes_clear(&s->changes);
 }
 
 void zx_cui_describe(CuiSurface *s, CuiRole role, const char *label) {
@@ -217,14 +190,17 @@ static ZxValue event(ZxRuntime *r, ZxValue self, const ZxValue *args, size_t cou
       cui_focus_id(ui, 0);
     }
   } else if (kind == INPUT && count) {
+    char *text = zx_to_utf8(r, args[0]);
     CuiChange *c = change(s, id, true);
     free(c->text);
-    c->text = zx_to_utf8(r, args[0]);
+    c->text = text;
     c->caret = c->anchor = -1;
   } else if (kind == SELECT && count) {
+    int anchor = (int)zx_cui_property(r, args[0], "anchor").number;
+    int caret = (int)zx_cui_property(r, args[0], "caret").number;
     CuiChange *c = change(s, id, true);
-    c->anchor = (int)zx_cui_property(r, args[0], "anchor").number;
-    c->caret = (int)zx_cui_property(r, args[0], "caret").number;
+    c->anchor = anchor;
+    c->caret = caret;
   }
   return zx_boolean(1);
 }
