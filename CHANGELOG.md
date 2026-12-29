@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Map both ends of multilingual text selections in a single pass.
+
 - Apply assistive slider edits before painting and speed up long text selections.
 
 - Place accessible controls correctly on systems with a decimal comma.

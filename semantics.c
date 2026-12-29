@@ -11,7 +11,7 @@ struct CuiWidget {
   CuiWidget *next;
   CuiRole role;
   cui_id id, layer, range_id;
-  int node;
+  int node, text_size;
   const char *label, *text;
   float min, max, value;
   cui_rect rect;
@@ -105,17 +105,6 @@ float zx_cui_range(CuiSurface *s, const char *label, float min, float max,
   return value;
 }
 
-static int caret_position(const char *text, int bytes) {
-  int units = 0;
-  for (int i = 0; i < bytes && text[i]; i++) {
-    unsigned char ch = text[i];
-    if ((ch & 0xc0) != 0x80) {
-      units += ch >= 0xf0 ? 2 : 1;
-    }
-  }
-  return units;
-}
-
 char *zx_cui_edit(CuiSurface *s, const char *id, const char *value, bool multiline,
                   const char *placeholder, float height) {
   cui_ctx *ui = s->engine.ui;
@@ -126,10 +115,7 @@ char *zx_cui_edit(CuiSurface *s, const char *id, const char *value, bool multili
   int size = (int)strlen(buffer);
   if (c) {
     cui_edit_state *edit = cui_state(ui, key, sizeof *edit);
-    edit->cursor = c->caret < 0 ? size : zx_cui_byte_offset(buffer, size, c->caret);
-    edit->anchor = c->anchor < 0 || c->anchor == c->caret
-                       ? edit->cursor
-                       : zx_cui_byte_offset(buffer, size, c->anchor);
+    zx_cui_selection(buffer, size, c->anchor, c->caret, &edit->anchor, &edit->cursor);
     ui->caret_time = ui->time;
   }
   cui_input_opts opts = {.placeholder = cui_frame_strdup(ui, placeholder),
@@ -146,6 +132,7 @@ char *zx_cui_edit(CuiSurface *s, const char *id, const char *value, bool multili
   zx_cui_describe(s, multiline ? CUI_MULTILINE : CUI_FIELD,
                   *placeholder ? placeholder : id);
   s->last->text = buffer;
+  s->last->text_size = size;
   return buffer;
 }
 
@@ -186,7 +173,13 @@ bool zx_cui_sync(ZxRuntime *r, CuiSurface *s) {
         char id[256];
         element_id(id, s, focus);
         bool place = w->text && ui->edit && s->pointer_focus;
-        r->focus(r, id, place ? caret_position(w->text, ui->edit->cursor) : 0, place);
+        int caret = 0;
+        if (place) {
+          int size = w->text_size;
+          int bytes = ui->edit->cursor;
+          caret = zx_cui_caret_position(w->text, bytes < size ? bytes : size);
+        }
+        r->focus(r, id, caret, place);
         requested = true;
       }
     }
