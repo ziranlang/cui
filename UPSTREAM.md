@@ -17,3 +17,12 @@ host dependency or changes to the vendored sources.
 using the proleptic Gregorian calendar without a time zone. Invalid dates
 including the empty selection map to zero. Valid dates beyond the integer
 day range saturate at the nearest endpoint.
+
+`pickers.c` supplies `cui_range_calendar`, `cui_date_range_picker_ex` and
+`cui_time_picker_ex`, declared without definitions in the pinned sources.
+They reuse CUI's calendar strings, buttons, focus, state and popovers. The
+first date begins a new range. The second completes it in chronological
+order, including both endpoints. The picker shows two months at 620 points
+or wider and one below that. Hours and minutes stop at their bounds.
+Home and End select the first and last available values. The AM/PM switch
+preserves the displayed hour. A zero or invalid step defaults to one minute.

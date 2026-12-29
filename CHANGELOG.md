@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Select inclusive date ranges and stepped times with the keyboard or pointer.
+
 - Convert Gregorian dates to and from days since 1970, including dates before the epoch.
 
 - Process batches of form edits without rescanning every pending field.

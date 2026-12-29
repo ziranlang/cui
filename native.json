@@ -4,6 +4,7 @@
     "engine.c",
     "actions.c",
     "dates.c",
+    "pickers.c",
     "surface.c",
     "semantics.c",
     "widgets.c",
