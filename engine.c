@@ -23,6 +23,15 @@ void zx_cui_engine_begin(CuiEngine *engine, int width, int height, float elapsed
                          bool dark) {
   cui_set_viewport(engine->ui, width, height, 1);
   cui_set_theme(engine->ui, dark ? CUI_THEME_DARK : CUI_THEME_LIGHT);
+  /* The first palette has no previous frame to transition from. */
+  if (dark && cui_frame_count(engine->ui) == 0) {
+    cui_theme *theme = cui_theme_get(engine->ui);
+    float motion = theme->motion;
+    theme->motion = 0;
+    cui_begin_frame(engine->ui, elapsed);
+    theme->motion = motion;
+    return;
+  }
   cui_begin_frame(engine->ui, elapsed);
 }
 
