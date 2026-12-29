@@ -30,3 +30,6 @@ preserves the displayed hour. A zero or invalid step defaults to one minute.
 The OpenGL and Vulkan sources and precompiled Vulkan shader header from the
 same archive are for desktop renderer conformance tests only. They stay out
 of `native.json` so portable applications do not link X11, Wayland, GL or Vulkan.
+
+`cui_voice.c` and `cui_regex.c` come from the same MIT archive and supply the
+public waveform, voice note, conversation and regex search APIs directly.

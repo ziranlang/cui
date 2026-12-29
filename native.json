@@ -27,6 +27,8 @@
     "upstream/src/cui_font_data.c",
     "upstream/src/cui_inflate.c",
     "upstream/src/cui_instrument.c",
+    "upstream/src/cui_voice.c",
+    "upstream/src/cui_regex.c",
     "upstream/src/render/cui_render_sw.c"
   ]
 }

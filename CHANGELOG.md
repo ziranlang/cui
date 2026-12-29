@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Expose the pinned CUI voice controls and regex search to native callers.
+
 - Select inclusive date ranges and stepped times with the keyboard or pointer.
 
 - Convert Gregorian dates to and from days since 1970, including dates before the epoch.
