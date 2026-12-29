@@ -34,10 +34,19 @@ static inline CuiChange *zx_cui_change(CuiChanges *changes, uint32_t id, bool cr
   size_t capacity = changes->capacity;
   CuiChange *slot = NULL;
   if (!table) {
-    for (size_t i = 0; i < changes->count; i++) {
-      if (changes->local[i].id == id) {
-        return &changes->local[i];
-      }
+    /* Avoid a loop and its exit branch for each field in the form. */
+    size_t n = changes->count;
+    if (n && changes->local[0].id == id) {
+      return changes->local;
+    }
+    if (n > 1 && changes->local[1].id == id) {
+      return changes->local + 1;
+    }
+    if (n > 2 && changes->local[2].id == id) {
+      return changes->local + 2;
+    }
+    if (n > 3 && changes->local[3].id == id) {
+      return changes->local + 3;
     }
     if (!create) {
       return NULL;
