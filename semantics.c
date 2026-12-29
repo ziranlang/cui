@@ -85,7 +85,7 @@ static float range_value(float value, float min, float max, CuiChange *c) {
   if (!c || !c->text) {
     return value;
   }
-  return fminf(max, fmaxf(min, strtof(c->text, NULL)));
+  return fminf(max, fmaxf(min, ascii_strtof(c->text, NULL)));
 }
 
 float zx_cui_range(CuiSurface *s, const char *label, float min, float max,

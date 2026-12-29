@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Map both ends of multilingual text selections in a single pass.
+- Speed up multilingual text selections and preserve fractional slider edits in decimal-comma locales.
 
 - Apply assistive slider edits before painting and speed up long text selections.
 
