@@ -56,3 +56,7 @@ by the public header, then uses the pinned cropper for drawing and editing.
 
 `direction.c` resolves automatic layout direction with the pinned Unicode
 bidirectional classes when the optional text shaping library is disabled.
+
+`instrument.c` uses the pinned dot chart's paint data to show series names and
+sample values alongside the total. The public header specifies named readouts
+for multiple series. The original painter draws only the total.

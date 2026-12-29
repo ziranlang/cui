@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Show named series and individual values alongside stacked dot chart totals.
 - Align automatic-direction text with the first strong character in portable builds.
 
 - Start new crops at the largest centered rectangle for the requested aspect ratio.

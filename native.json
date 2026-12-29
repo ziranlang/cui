@@ -26,7 +26,7 @@
     "upstream/src/cui_bidi.c",
     "upstream/src/cui_font_data.c",
     "upstream/src/cui_inflate.c",
-    "upstream/src/cui_instrument.c",
+    "instrument.c",
     "upstream/src/cui_voice.c",
     "upstream/src/cui_regex.c",
     "controls.c",
