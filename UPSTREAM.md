@@ -48,3 +48,6 @@ keeping the module's existing calendar arithmetic and keyboard interactions.
 `planning.c` and `visualization.c` wrap the pinned Gantt and funnel functions
 in a vertical scroll area when the caller sets a height. Their fixed-size rows
 retain their native hit targets. Unconstrained charts keep their natural size.
+
+`photo.c` initializes an empty selection to the largest centered crop described
+by the public header, then uses the pinned cropper for drawing and editing.

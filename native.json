@@ -56,7 +56,7 @@
     "upstream/src/cui_media.c",
     "upstream/src/cui_month.c",
     "upstream/src/cui_nodes.c",
-    "upstream/src/cui_photo.c",
+    "photo.c",
     "additional_pickers.c",
     "planning.c",
     "upstream/src/cui_social.c",
