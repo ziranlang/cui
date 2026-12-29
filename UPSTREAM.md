@@ -44,3 +44,7 @@ The remaining portable widget units in `native.json` are extracted unchanged
 from that archive. The file browser uses host filesystem calls and is excluded.
 `additional_pickers.c` isolates the five overlapping date and time symbols,
 keeping the module's existing calendar arithmetic and keyboard interactions.
+
+`planning.c` and `visualization.c` wrap the pinned Gantt and funnel functions
+in a vertical scroll area when the caller sets a height. Their fixed-size rows
+retain their native hit targets. Unconstrained charts keep their natural size.

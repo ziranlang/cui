@@ -58,12 +58,12 @@
     "upstream/src/cui_nodes.c",
     "upstream/src/cui_photo.c",
     "additional_pickers.c",
-    "upstream/src/cui_planning.c",
+    "planning.c",
     "upstream/src/cui_social.c",
     "upstream/src/cui_timeline.c",
     "upstream/src/cui_tour.c",
     "upstream/src/cui_treetable.c",
-    "upstream/src/cui_viz.c",
+    "visualization.c",
     "upstream/src/render/cui_render_sw.c"
   ]
 }
