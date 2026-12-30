@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ship the C sources used by installed widget controls.
 - Show named series and individual values alongside stacked dot chart totals.
 - Align automatic-direction text with the first strong character in portable builds.
 
