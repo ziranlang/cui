@@ -12,6 +12,14 @@
 #endif
 #endif
 
+#if !defined(ZX_CUI_SSE2) && !defined(__ARM_NEON)
+static inline uint64_t zx_cui_word_units(uint64_t x) {
+  const uint64_t high = UINT64_C(0x8080808080808080);
+  uint64_t pair = x & (x << 1);
+  return (((~x | (x << 1)) & high) >> 7) + ((pair & (pair << 2) & high) >> 7);
+}
+#endif
+
 /* Continuation bytes (10xxxxxx) contribute zero UTF-16 units, four-byte
    leads (1111xxxx) contribute two. A scalar split across chunks is counted
    entirely at its lead byte. */
@@ -44,13 +52,11 @@ static inline int zx_cui_chunk_units(const char *text) {
   if (!(combined & high)) {
     return 64;
   }
-  uint64_t counts = 0;
-  for (int i = 0; i < 8; i++) {
-    uint64_t x = words[i];
-    uint64_t pair = x & (x << 1);
-    counts += ((~x | (x << 1)) & high) >> 7;
-    counts += (pair & (pair << 2) & high) >> 7;
-  }
+  /* Constant indices let the compiler keep the eight words in registers. */
+  uint64_t counts = (zx_cui_word_units(words[0]) + zx_cui_word_units(words[1])) +
+                    (zx_cui_word_units(words[2]) + zx_cui_word_units(words[3])) +
+                    (zx_cui_word_units(words[4]) + zx_cui_word_units(words[5])) +
+                    (zx_cui_word_units(words[6]) + zx_cui_word_units(words[7]));
   /* Each lane holds at most 16. Sum the eight lanes without carry. */
   return (int)((counts * UINT64_C(0x0101010101010101)) >> 56);
 #endif

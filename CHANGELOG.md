@@ -24,7 +24,7 @@
 
 - Start dark surfaces without flashing a light background.
 
-- Speed up caret movement and selection in long ASCII and multilingual fields.
+- Speed up caret movement and selection in long ASCII and multilingual fields, including on targets without SIMD intrinsics.
 - Preserve fractional slider edits in decimal-comma locales.
 
 - Apply assistive slider edits before painting and speed up long text selections.
