@@ -5,16 +5,55 @@
 #include <stdint.h>
 #include <string.h>
 
-/* A fixed trip count lets C compilers vectorize the byte classification.
-   A valid 64-byte slice contributes at most 65 units, including a
-   possible four-byte lead at its last byte. */
+#if defined(__SSE2__) && defined(__has_include)
+#if __has_include(<emmintrin.h>)
+#include <emmintrin.h>
+#define ZX_CUI_SSE2 1
+#endif
+#endif
+
+/* Continuation bytes (10xxxxxx) contribute zero UTF-16 units, four-byte
+   leads (1111xxxx) contribute two. A scalar split across chunks is counted
+   entirely at its lead byte. */
 static inline int zx_cui_chunk_units(const char *text) {
+#ifdef ZX_CUI_SSE2
+  __m128i counts = _mm_set1_epi8(4);
+  for (int i = 0; i < 64; i += 16) {
+    __m128i x = _mm_loadu_si128((const __m128i *)(text + i));
+    __m128i continuation = _mm_cmplt_epi8(x, _mm_set1_epi8(-64));
+    __m128i lead =
+        _mm_cmpeq_epi8(_mm_and_si128(x, _mm_set1_epi8(-16)), _mm_set1_epi8(-16));
+    counts = _mm_add_epi8(counts, _mm_sub_epi8(continuation, lead));
+  }
+  __m128i sums = _mm_sad_epu8(counts, _mm_setzero_si128());
+  return _mm_cvtsi128_si32(_mm_add_epi64(sums, _mm_srli_si128(sums, 8)));
+#elif defined(__ARM_NEON)
+  /* Keep the fixed byte reduction for vectorizing targets. */
   unsigned char total = 0;
   for (int i = 0; i < 64; i++) {
     unsigned char ch = (unsigned char)text[i];
     total += (unsigned char)((ch & 0xc0) != 0x80) + (unsigned char)(ch >= 0xf0);
   }
   return total;
+#else
+  const uint64_t high = UINT64_C(0x8080808080808080);
+  uint64_t words[8];
+  memcpy(words, text, sizeof words);
+  uint64_t combined = (words[0] | words[1]) | (words[2] | words[3]) |
+                      (words[4] | words[5]) | (words[6] | words[7]);
+  if (!(combined & high)) {
+    return 64;
+  }
+  uint64_t counts = 0;
+  for (int i = 0; i < 8; i++) {
+    uint64_t x = words[i];
+    uint64_t pair = x & (x << 1);
+    counts += ((~x | (x << 1)) & high) >> 7;
+    counts += (pair & (pair << 2) & high) >> 7;
+  }
+  /* Each lane holds at most 16. Sum the eight lanes without carry. */
+  return (int)((counts * UINT64_C(0x0101010101010101)) >> 56);
+#endif
 }
 
 static inline int zx_cui_caret_position(const char *text, int bytes) {

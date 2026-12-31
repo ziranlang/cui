@@ -24,7 +24,8 @@
 
 - Start dark surfaces without flashing a light background.
 
-- Speed up multilingual text selections and preserve fractional slider edits in decimal-comma locales.
+- Speed up caret movement and selection in long ASCII and multilingual fields.
+- Preserve fractional slider edits in decimal-comma locales.
 
 - Apply assistive slider edits before painting and speed up long text selections.
 
